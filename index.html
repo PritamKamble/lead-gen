@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Search & Chat Interface</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .search-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .chat-section {
+            background: #e3f2fd;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        input[type="text"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            box-sizing: border-box;
+        }
+        input[type="text"]:focus, textarea:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            background: #f8fff9;
+            display: none;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+        .loading {
+            border-left-color: #ffc107;
+            background: #fffdf5;
+        }
+        .result-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 3px solid #667eea;
+        }
+        .result-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .result-url {
+            color: #28a745;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+        .result-content {
+            color: #495057;
+            line-height: 1.5;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #6c757d;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        .status-success { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .endpoints-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .endpoint a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .endpoint a:hover {
+            text-decoration: underline;
+        }
+        .company-select-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .company-select-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 AI Search & Chat Interface</h1>
+        <p class="subtitle">Powered by FastAPI + LangChain + OpenAI + Tavily + LangSmith</p>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('search')">🔍 Web Search</button>
+            <button class="tab" onclick="showTab('chat')">💬 AI Chat</button>
+            <button class="tab" onclick="showTab('leads')">🎯 Lead Generation</button>
+            <button class="tab" onclick="showTab('status')">📊 System Status</button>
+        </div>
+
+        <!-- Search Tab -->
+        <div id="search-tab" class="tab-content active">
+            <div class="search-section">
+                <h3>🌐 Web Search with Tavily</h3>
+                <div class="input-group">
+                    <label for="search-query">Search Query:</label>
+                    <input type="text" id="search-query" placeholder="Enter your search query (e.g., 'latest AI news', 'weather today')" />
+                </div>
+                <div class="input-group">
+                    <label for="max-results">Number of Results:</label>
+                    <select id="max-results">
+                        <option value="3">3 results</option>
+                        <option value="5" selected>5 results</option>
+                        <option value="10">10 results</option>
+                    </select>
+                </div>
+                <button onclick="performSearch()" id="search-btn">🔍 Search</button>
+                <button onclick="clearResults('search-results')" id="clear-search-btn">🗑️ Clear</button>
+            </div>
+            <div id="search-results" class="results"></div>
+        </div>
+
+        <!-- Chat Tab -->
+        <div id="chat-tab" class="tab-content">
+            <div class="chat-section">
+                <h3>🤖 AI Chat with OpenAI</h3>
+                <div class="input-group">
+                    <label for="chat-message">Your Message:</label>
+                    <textarea id="chat-message" rows="3" placeholder="Type your message here..."></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="system-prompt">System Prompt (Optional):</label>
+                    <input type="text" id="system-prompt" placeholder="You are a helpful assistant." value="You are a helpful assistant." />
+                </div>
+                <button onclick="sendChatMessage()" id="chat-btn">💬 Send Message</button>
+                <button onclick="clearResults('chat-results')" id="clear-chat-btn">🗑️ Clear</button>
+            </div>
+            <div id="chat-results" class="results"></div>
+        </div>
+
+        <!-- Lead Generation Tab -->
+        <div id="leads-tab" class="tab-content">
+            <div class="search-section">
+                <h3>🎯 Lead Generation</h3>
+                <p>Find companies based on your criteria and generate personalized outreach messages.</p>
+                
+                <div class="input-group">
+                    <label for="industry">Industry (Required):</label>
+                    <input type="text" id="industry" placeholder="e.g., 'fintech', 'healthcare', 'e-commerce'" />
+                </div>
+                
+                <div class="input-group">
+                    <label for="location">Location (Optional):</label>
+                    <input type="text" id="location" placeholder="e.g., 'San Francisco', 'New York', 'London'" />
+                </div>
+                
+                <div class="input-group">
+                    <label for="company-size">Company Size:</label>
+                    <select id="company-size">
+                        <option value="">Any Size</option>
+                        <option value="startup">Startup</option>
+                        <option value="small">Small (1-50 employees)</option>
+                        <option value="medium">Medium (51-200 employees)</option>
+                        <option value="large">Large (200+ employees)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="keywords">Keywords (Optional):</label>
+                    <input type="text" id="keywords" placeholder="Comma-separated: 'AI, machine learning, SaaS'" />
+                </div>
+                
+                <div class="input-group">
+                    <label for="max-leads">Number of Leads:</label>
+                    <select id="max-leads">
+                        <option value="5" selected>5 leads</option>
+                        <option value="10">10 leads</option>
+                        <option value="15">15 leads</option>
+                        <option value="20">20 leads</option>
+                    </select>
+                </div>
+                
+                <button onclick="findLeads()" id="leads-btn">🎯 Find Leads</button>
+                <button onclick="clearResults('leads-results')" id="clear-leads-btn">🗑️ Clear</button>
+            </div>
+            
+            <div id="leads-results" class="results"></div>
+            
+            <!-- Outreach Generation Section -->
+            <div id="outreach-section" class="chat-section" style="display:none; margin-top: 20px;">
+                <h3>✉️ Generate Outreach Message</h3>
+                
+                <div class="input-group">
+                    <label for="sender-name">Your Name:</label>
+                    <input type="text" id="sender-name" placeholder="John Smith" />
+                </div>
+                
+                <div class="input-group">
+                    <label for="sender-company">Your Company:</label>
+                    <input type="text" id="sender-company" placeholder="ABC Solutions Inc." />
+                </div>
+                
+                <div class="input-group">
+                    <label for="sender-role">Your Role:</label>
+                    <input type="text" id="sender-role" placeholder="Business Development Manager" />
+                </div>
+                
+                <div class="input-group">
+                    <label for="service-offering">Your Service/Product:</label>
+                    <textarea id="service-offering" rows="2" placeholder="Describe what you offer and how it helps businesses"></textarea>
+                </div>
+                
+                <div class="input-group">
+                    <label for="message-tone">Message Tone:</label>
+                    <select id="message-tone">
+                        <option value="professional">Professional</option>
+                        <option value="friendly" selected>Friendly</option>
+                        <option value="casual">Casual</option>
+                        <option value="formal">Formal</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="message-length">Message Length:</label>
+                    <select id="message-length">
+                        <option value="short">Short (1-2 paragraphs)</option>
+                        <option value="medium" selected>Medium (2-3 paragraphs)</option>
+                        <option value="long">Long (3-4 paragraphs)</option>
+                    </select>
+                </div>
+                
+                <button onclick="generateOutreach()" id="outreach-btn">✉️ Generate Message</button>
+                <div id="outreach-results" class="results"></div>
+            </div>
+        </div>
+
+        <!-- Status Tab -->
+        <div id="status-tab" class="tab-content">
+            <div style="text-align: center;">
+                <h3>📊 System Status</h3>
+                <button onclick="checkHealth()" id="health-btn">🔄 Check Health</button>
+                <div id="health-results" class="results"></div>
+                
+                <div class="endpoints-list">
+                    <div class="endpoint">
+                        <a href="/docs" target="_blank">📖 API Docs</a>
+                    </div>
+                    <div class="endpoint">
+                        <a href="/health" target="_blank">❤️ Health Check</a>
+                    </div>
+                    <div class="endpoint">
+                        <a href="/" target="_blank">🏠 Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function showTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Search functionality
+        async function performSearch() {
+            const query = document.getElementById('search-query').value.trim();
+            const maxResults = parseInt(document.getElementById('max-results').value);
+            const resultsDiv = document.getElementById('search-results');
+            const searchBtn = document.getElementById('search-btn');
+            
+            if (!query) {
+                showError(resultsDiv, 'Please enter a search query');
+                return;
+            }
+            
+            // Show loading state
+            searchBtn.disabled = true;
+            searchBtn.innerHTML = '⏳ Searching...';
+            showLoading(resultsDiv, 'Searching the web...');
+            
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        max_results: maxResults
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Search failed');
+                }
+                
+                displaySearchResults(resultsDiv, data);
+                
+            } catch (error) {
+                showError(resultsDiv, 'Search failed: ' + error.message);
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.innerHTML = '🔍 Search';
+            }
+        }
+
+        // Chat functionality
+        async function sendChatMessage() {
+            const message = document.getElementById('chat-message').value.trim();
+            const systemPrompt = document.getElementById('system-prompt').value.trim();
+            const resultsDiv = document.getElementById('chat-results');
+            const chatBtn = document.getElementById('chat-btn');
+            
+            if (!message) {
+                showError(resultsDiv, 'Please enter a message');
+                return;
+            }
+            
+            // Show loading state
+            chatBtn.disabled = true;
+            chatBtn.innerHTML = '⏳ Thinking...';
+            showLoading(resultsDiv, 'AI is processing your message...');
+            
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        system_prompt: systemPrompt || "You are a helpful assistant."
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Chat failed');
+                }
+                
+                displayChatResults(resultsDiv, message, data.response);
+                
+            } catch (error) {
+                showError(resultsDiv, 'Chat failed: ' + error.message);
+            } finally {
+                chatBtn.disabled = false;
+                chatBtn.innerHTML = '💬 Send Message';
+            }
+        }
+
+        // Health check functionality
+        async function checkHealth() {
+            const resultsDiv = document.getElementById('health-results');
+            const healthBtn = document.getElementById('health-btn');
+            
+            healthBtn.disabled = true;
+            healthBtn.innerHTML = '⏳ Checking...';
+            showLoading(resultsDiv, 'Checking system health...');
+            
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error('Health check failed');
+                }
+                
+                displayHealthResults(resultsDiv, data);
+                
+            } catch (error) {
+                showError(resultsDiv, 'Health check failed: ' + error.message);
+            } finally {
+                healthBtn.disabled = false;
+                healthBtn.innerHTML = '🔄 Check Health';
+            }
+        }
+
+        // Display functions
+        function displaySearchResults(container, data) {
+            container.className = 'results';
+            container.style.display = 'block';
+            
+            let html = `<h4>🔍 Search Results for: "${data.query}"</h4>`;
+            
+            if (!data.results || data.results.length === 0) {
+                html += '<p>No results found.</p>';
+            } else {
+                data.results.forEach((result, index) => {
+                    html += `
+                        <div class="result-item">
+                            <div class="result-title">${result.title || 'No Title'}</div>
+                            <div class="result-url">🔗 <a href="${result.url}" target="_blank">${result.url}</a></div>
+                            <div class="result-content">${result.content || 'No description available'}</div>
+                        </div>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function displayChatResults(container, userMessage, aiResponse) {
+            container.className = 'results';
+            container.style.display = 'block';
+            
+            const html = `
+                <h4>💬 Chat Conversation</h4>
+                <div class="result-item" style="border-left-color: #667eea;">
+                    <div class="result-title">👤 You:</div>
+                    <div class="result-content">${userMessage}</div>
+                </div>
+                <div class="result-item" style="border-left-color: #28a745;">
+                    <div class="result-title">🤖 AI Assistant:</div>
+                    <div class="result-content">${aiResponse}</div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function displayHealthResults(container, data) {
+            container.className = 'results';
+            container.style.display = 'block';
+            
+            let html = `<h4>📊 System Health Status</h4>`;
+            
+            html += `
+                <div class="result-item">
+                    <div class="result-title">Overall Status: ${data.status}</div>
+                    <div class="result-content">
+                        <p><strong>🤖 OpenAI:</strong> ${data.openai_configured ? '✅ Configured' : '❌ Not Configured'} ${data.openai_configured ? `(${data.openai_model})` : ''}</p>
+                        <p><strong>📊 LangSmith Tracing:</strong> ${data.langsmith_tracing ? '✅ Enabled' : '❌ Disabled'} ${data.langsmith_project ? `(${data.langsmith_project})` : ''}</p>
+                        <p><strong>🔍 Tavily Search:</strong> ${data.tavily_search ? '✅ Configured' : '❌ Not Configured'}</p>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function showLoading(container, message) {
+            container.className = 'results loading';
+            container.style.display = 'block';
+            container.innerHTML = `<h4>⏳ ${message}</h4>`;
+        }
+
+        function showError(container, message) {
+            container.className = 'results error';
+            container.style.display = 'block';
+            container.innerHTML = `<h4>❌ Error</h4><p>${message}</p>`;
+        }
+
+        function clearResults(containerId) {
+            const container = document.getElementById(containerId);
+            container.style.display = 'none';
+            container.innerHTML = '';
+        }
+
+        // Lead generation functionality
+        let currentLeads = [];
+        let selectedCompany = null;
+
+        async function findLeads() {
+            const industry = document.getElementById('industry').value.trim();
+            const location = document.getElementById('location').value.trim();
+            const companySize = document.getElementById('company-size').value;
+            const keywords = document.getElementById('keywords').value.trim();
+            const maxResults = parseInt(document.getElementById('max-leads').value);
+            const resultsDiv = document.getElementById('leads-results');
+            const leadsBtn = document.getElementById('leads-btn');
+            
+            if (!industry) {
+                showError(resultsDiv, 'Please enter an industry');
+                return;
+            }
+            
+            // Show loading state
+            leadsBtn.disabled = true;
+            leadsBtn.innerHTML = '⏳ Finding Leads...';
+            showLoading(resultsDiv, 'Searching for companies and generating insights...');
+            
+            try {
+                const requestBody = {
+                    industry: industry,
+                    max_results: maxResults
+                };
+                
+                if (location) requestBody.location = location;
+                if (companySize) requestBody.company_size = companySize;
+                if (keywords) {
+                    requestBody.keywords = keywords.split(',').map(k => k.trim()).filter(k => k);
+                }
+                
+                const response = await fetch('/generate-leads', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to find leads');
+                }
+                
+                const data = await response.json();
+                currentLeads = data.companies_found;
+                displayLeadsResults(resultsDiv, data);
+                
+                // Show outreach section if leads found
+                if (currentLeads.length > 0) {
+                    document.getElementById('outreach-section').style.display = 'block';
+                }
+                
+            } catch (error) {
+                showError(resultsDiv, error.message);
+            } finally {
+                leadsBtn.disabled = false;
+                leadsBtn.innerHTML = '🎯 Find Leads';
+            }
+        }
+
+        async function generateOutreach() {
+            if (!selectedCompany) {
+                const outreachResults = document.getElementById('outreach-results');
+                showError(outreachResults, 'Please select a company first by clicking "Generate Outreach" next to a lead');
+                return;
+            }
+            
+            const senderName = document.getElementById('sender-name').value.trim();
+            const senderCompany = document.getElementById('sender-company').value.trim();
+            const senderRole = document.getElementById('sender-role').value.trim();
+            const serviceOffering = document.getElementById('service-offering').value.trim();
+            const messageTone = document.getElementById('message-tone').value;
+            const messageLength = document.getElementById('message-length').value;
+            const resultsDiv = document.getElementById('outreach-results');
+            const outreachBtn = document.getElementById('outreach-btn');
+            
+            if (!senderName || !senderCompany || !senderRole || !serviceOffering) {
+                showError(resultsDiv, 'Please fill in all required fields');
+                return;
+            }
+            
+            // Show loading state
+            outreachBtn.disabled = true;
+            outreachBtn.innerHTML = '⏳ Generating...';
+            showLoading(resultsDiv, 'Creating personalized outreach message...');
+            
+            try {
+                const requestBody = {
+                    company_insight: selectedCompany,
+                    sender_name: senderName,
+                    sender_company: senderCompany,
+                    sender_role: senderRole,
+                    service_offering: serviceOffering,
+                    message_tone: messageTone,
+                    message_length: messageLength
+                };
+                
+                const response = await fetch('/generate-outreach', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to generate outreach message');
+                }
+                
+                const data = await response.json();
+                displayOutreachResults(resultsDiv, data);
+                
+            } catch (error) {
+                showError(resultsDiv, error.message);
+            } finally {
+                outreachBtn.disabled = false;
+                outreachBtn.innerHTML = '✉️ Generate Message';
+            }
+        }
+
+        function selectCompanyForOutreach(companyIndex) {
+            selectedCompany = currentLeads[companyIndex];
+            
+            // Update UI to show selected company
+            document.querySelectorAll('.company-select-btn').forEach((btn, index) => {
+                if (index === companyIndex) {
+                    btn.innerHTML = '✅ Selected';
+                    btn.style.background = '#28a745';
+                } else {
+                    btn.innerHTML = '✉️ Generate Outreach';
+                    btn.style.background = '';
+                }
+            });
+            
+            // Scroll to outreach section
+            document.getElementById('outreach-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayLeadsResults(container, data) {
+            container.className = 'results';
+            container.style.display = 'block';
+            
+            let html = `<h4>🎯 Found ${data.total_results} Leads</h4>`;
+            
+            if (!data.companies_found || data.companies_found.length === 0) {
+                html += '<p>No companies found matching your criteria. Try adjusting your search parameters.</p>';
+            } else {
+                data.companies_found.forEach((company, index) => {
+                    html += `
+                        <div class="result-item">
+                            <div class="result-title">${company.company_name}</div>
+                            <div class="result-url">🔗 <a href="${company.website_url}" target="_blank">${company.website_url}</a></div>
+                            <div class="result-content">
+                                <p><strong>Industry:</strong> ${company.industry}</p>
+                                <p><strong>Description:</strong> ${company.description}</p>
+                                ${company.key_services.length > 0 ? `<p><strong>Services:</strong> ${company.key_services.join(', ')}</p>` : ''}
+                                ${company.technologies_used.length > 0 ? `<p><strong>Technologies:</strong> ${company.technologies_used.join(', ')}</p>` : ''}
+                                ${company.recent_news.length > 0 ? `<p><strong>Recent News:</strong> ${company.recent_news.slice(0, 2).join('; ')}</p>` : ''}
+                                ${company.company_size_estimate ? `<p><strong>Estimated Size:</strong> ${company.company_size_estimate}</p>` : ''}
+                                ${Object.keys(company.contact_info).length > 0 ? `<p><strong>Contact:</strong> ${JSON.stringify(company.contact_info)}</p>` : ''}
+                                <button class="company-select-btn" onclick="selectCompanyForOutreach(${index})" style="margin-top: 10px;">✉️ Generate Outreach</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function displayOutreachResults(container, data) {
+            container.className = 'results';
+            container.style.display = 'block';
+            
+            const html = `
+                <h4>✉️ Personalized Outreach Message</h4>
+                <div class="result-item" style="border-left-color: #28a745;">
+                    <div class="result-title">📧 Subject Line:</div>
+                    <div class="result-content" style="font-weight: 600; margin-bottom: 15px;">${data.subject_line}</div>
+                    
+                    <div class="result-title">💌 Message:</div>
+                    <div class="result-content" style="white-space: pre-line; margin-bottom: 15px;">${data.personalized_message}</div>
+                    
+                    <div class="result-title">🎯 Personalization Points:</div>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        ${data.key_personalization_points.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                    
+                    <button onclick="copyToClipboard('${data.subject_line}', '${data.personalized_message.replace(/'/g, "\\'")}')">📋 Copy Message</button>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        function copyToClipboard(subject, message) {
+            const fullMessage = `Subject: ${subject}\n\n${message}`;
+            navigator.clipboard.writeText(fullMessage).then(() => {
+                alert('Message copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy message. Please copy manually.');
+            });
+        }
+
+        // Enter key support
+        document.getElementById('search-query').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        document.getElementById('chat-message').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+
+        // Auto-check health on page load
+        window.addEventListener('load', function() {
+            setTimeout(checkHealth, 1000);
+        });
+    </script>
+</body>
+</html>
